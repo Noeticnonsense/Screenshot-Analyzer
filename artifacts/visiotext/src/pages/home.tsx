@@ -2,11 +2,13 @@ import { useState, useRef, useCallback } from "react";
 import { createWorker } from "tesseract.js";
 import { analyzeText, PsychProfile } from "@/lib/psychAnalysis";
 import Results from "@/components/Results";
-import { Upload, Camera, FileText, Brain, Loader2, AlertCircle } from "lucide-react";
+import { useAuth } from "@workspace/replit-auth-web";
+import { Upload, Camera, FileText, Brain, Loader2, AlertCircle, LogOut } from "lucide-react";
 
 type Stage = "idle" | "uploading" | "ocr" | "analyzing" | "done" | "error";
 
 export default function Home() {
+  const { user, logout } = useAuth();
   const [stage, setStage] = useState<Stage>("idle");
   const [progress, setProgress] = useState(0);
   const [statusText, setStatusText] = useState("");
@@ -136,14 +138,30 @@ export default function Home() {
             <h1 className="text-lg font-bold tracking-tight text-zinc-100">VisioText</h1>
             <p className="text-xs text-zinc-500">Psychology Analyzer</p>
           </div>
-          {stage === "done" && (
+          <div className="ml-auto flex items-center gap-2">
+            {stage === "done" && (
+              <button
+                onClick={reset}
+                className="text-xs text-zinc-400 hover:text-zinc-200 border border-zinc-700 hover:border-zinc-500 px-3 py-1.5 rounded-lg transition-colors"
+              >
+                Analyze New
+              </button>
+            )}
+            {user?.profileImageUrl ? (
+              <img src={user.profileImageUrl} alt="" className="w-7 h-7 rounded-full object-cover" />
+            ) : (
+              <div className="w-7 h-7 rounded-full bg-violet-700 flex items-center justify-center text-xs font-bold text-white">
+                {(user?.firstName?.[0] ?? user?.email?.[0] ?? "?").toUpperCase()}
+              </div>
+            )}
             <button
-              onClick={reset}
-              className="ml-auto text-xs text-zinc-400 hover:text-zinc-200 border border-zinc-700 hover:border-zinc-500 px-3 py-1.5 rounded-lg transition-colors"
+              onClick={logout}
+              title="Log out"
+              className="text-zinc-500 hover:text-zinc-300 transition-colors p-1 rounded-lg hover:bg-zinc-800"
             >
-              Analyze New
+              <LogOut size={15} />
             </button>
-          )}
+          </div>
         </div>
       </header>
 
